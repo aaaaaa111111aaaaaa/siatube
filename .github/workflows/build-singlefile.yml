@@ -32,6 +32,15 @@ jobs:
       - name: Build singlefile HTML
         run: npx vite build --configLoader runner --base=./
 
+      - name: Verify singlefile output
+        run: |
+          ls -la dist
+          test -f dist/index.html
+          if grep -qE '<script[^>]+src=|<link[^>]+href="[^"]*assets/' dist/index.html; then
+            echo "ERROR: External assets still referenced in dist/index.html"
+            exit 1
+          fi
+          
       - name: Copy to siatube.html
         run: cp dist/index.html siatube.html
 
